@@ -28,9 +28,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     const statAccommodation = document.getElementById('stat-accommodation');
     const statConfirmedTotal = document.getElementById('stat-confirmed-total');
 
+    const statsRows = document.querySelectorAll('.stats-row[data-category]');
+    const categoryView = document.getElementById('category-view');
+    const categorySummary = document.getElementById('category-summary');
+    const categoryList = document.getElementById('category-list');
+    const categoryBackBtn = document.getElementById('category-back-btn');
+
+    // Kategorie statystyk: kto należy do danej listy (klik w wiersz statystyk)
+    const categories = {
+        filled: { title: 'Wypełnili formularz', match: g => !isPending(g) },
+        pending: { title: 'Nie wypełnili formularza', match: isPending },
+        both: { title: 'Ślub i wesele', match: g => g.churchPresent === true && g.weddingPresent === true },
+        church: { title: 'Tylko ślub', match: g => g.churchPresent === true && g.weddingPresent === false },
+        none: { title: 'Nie będzie', match: g => g.churchPresent === false && g.weddingPresent === false },
+        accPeople: { title: 'Nocleg', match: g => g.needAccommodation === true, companion: true },
+        rooms: { title: 'Potrzebne pokoje', match: g => g.needAccommodation === true && !!g.pin, companion: true, byFamily: true },
+        wedding: { title: 'Osoby na weselu', match: g => g.weddingPresent === true, companion: true },
+    };
+
     // Cache dla gości
     let cachedGuests = [];
-    let isShowingList = false;
+    let currentView = 'stats'; // 'stats' | 'list' | 'category'
 
     // Pobranie danych na start
     await loadAndDisplayData();
@@ -44,6 +62,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         calculateAndSetStats(cachedGuests);
+        statsRows.forEach(row => { row.disabled = false; });
+    }
+
+    function isPending(g) {
+        return g.churchPresent === null && g.weddingPresent === null;
     }
 
     // Funkcja przeliczająca statystyki
@@ -59,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const accommodationFamilies = new Set();
 
         guestsList.forEach(g => {
-            if (g.churchPresent === null && g.weddingPresent === null) {
+            if (isPending(g)) {
                 pendingCount++;
             } else {
                 filledCount++;
@@ -75,10 +98,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (g.weddingPresent === true) {
                 confirmedGuests++;
-            }
-
-            if (g.additionalPersonPresent === true) {
-                confirmedAdditional++;
+                // Osoba towarzysząca liczy się tylko, gdy gość będzie na weselu
+                if (g.additionalPersonPresent === true) {
+                    confirmedAdditional++;
+                }
             }
 
             if (g.needAccommodation === true) {
@@ -141,26 +164,92 @@ document.addEventListener('DOMContentLoaded', async () => {
         return finalSortedGuests;
     }
 
+    function showView(view, title) {
+        currentView = view;
+        statsView.classList.toggle('hidden', view !== 'stats');
+        guestsListView.classList.toggle('hidden', view !== 'list');
+        categoryView.classList.toggle('hidden', view !== 'category');
+        exactDataBtn.textContent = view === 'stats' ? "Dokładne dane" : "Pokaż statystyki";
+        if (adminViewTitle) adminViewTitle.textContent = title;
+    }
+
+    function showStats() {
+        calculateAndSetStats(cachedGuests);
+        showView('stats', "Statystyki");
+    }
+
     if (exactDataBtn) {
         exactDataBtn.addEventListener('click', () => {
-            if (!isShowingList) {
-                statsView.classList.add('hidden');
-                guestsListView.classList.remove('hidden');
-                exactDataBtn.textContent = "Pokaż statystyki";
-                if (adminViewTitle) adminViewTitle.textContent = "Lista gości";
-                
+            if (currentView === 'stats') {
                 if (adminSearchInput) adminSearchInput.value = "";
-                
-                const processedGuests = groupAndSortGuestsByFamily(cachedGuests);
-                renderGuestsList(processedGuests);
-                isShowingList = true;
+                renderGuestsList(groupAndSortGuestsByFamily(cachedGuests));
+                showView('list', "Lista gości");
             } else {
-                guestsListView.classList.add('hidden');
-                statsView.classList.remove('hidden');
-                exactDataBtn.textContent = "Dokładne dane";
-                if (adminViewTitle) adminViewTitle.textContent = "Statystyki";
-                calculateAndSetStats(cachedGuests);
-                isShowingList = false;
+                showStats();
+            }
+        });
+    }
+
+    if (categoryBackBtn) categoryBackBtn.addEventListener('click', showStats);
+
+    statsRows.forEach(row => {
+        row.addEventListener('click', () => {
+            const category = categories[row.dataset.category];
+            renderCategory(category, row.querySelector('.stats-value').textContent);
+            showView('category', category.title);
+            adminViewTitle.scrollIntoView({ block: 'start' });
+        });
+    });
+
+    function presenceLabel(g) {
+        if (isPending(g)) return 'Brak odpowiedzi';
+        if (g.churchPresent && g.weddingPresent) return 'Ślub i wesele';
+        if (g.churchPresent) return 'Tylko ślub';
+        if (g.weddingPresent) return 'Tylko wesele';
+        return 'Nie będzie';
+    }
+
+    function addText(parent, tag, className, text) {
+        const el = document.createElement(tag);
+        el.className = className;
+        el.textContent = text;
+        parent.appendChild(el);
+        return el;
+    }
+
+    // Lista osób z jednej kategorii, pogrupowana rodzinami (wspólny PIN)
+    function renderCategory(category, count) {
+        categoryList.innerHTML = "";
+        categorySummary.textContent = category.byFamily
+            ? `Razem: ${count} (jeden pokój na rodzinę)`
+            : `Razem: ${count}`;
+
+        const guests = groupAndSortGuestsByFamily(cachedGuests.filter(category.match));
+        if (guests.length === 0) {
+            addText(categoryList, 'p', 'category-empty', "Nikogo tu nie ma.");
+            return;
+        }
+
+        let familyBox = null;
+        let familyKey = null;
+        guests.forEach(g => {
+            const key = g.pin || `no-pin-${g.id}`;
+            if (key !== familyKey) {
+                familyKey = key;
+                familyBox = document.createElement('div');
+                familyBox.className = 'category-family';
+                categoryList.appendChild(familyBox);
+                addText(familyBox, 'span', 'category-pin', `PIN: ${g.pin || 'brak'}`);
+            }
+
+            const person = document.createElement('div');
+            person.className = 'category-person';
+            familyBox.appendChild(person);
+            addText(person, 'span', 'category-name', `${g.name} ${g.surname}`);
+            addText(person, 'span', 'category-status', presenceLabel(g));
+
+            if (category.companion && g.additionalPersonPresent === true) {
+                addText(familyBox, 'div', 'category-companion', "+ osoba towarzysząca");
             }
         });
     }

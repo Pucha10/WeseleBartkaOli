@@ -1224,3 +1224,110 @@ body.home-page {
     border-color: var(--accent-blue);
     box-shadow: 0 4px 12px rgba(185, 210, 243, 0.4);
 }
+
+/* --- KLIKALNE STATYSTYKI I LISTA OSÓB Z KATEGORII --- */
+
+.admin-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+button.stats-row {
+    width: 100%;
+    background: none;
+    border-width: 0 0 1px 0;
+    font-family: var(--sans-font);
+    color: var(--text-dark);
+    text-align: left;
+    cursor: pointer;
+}
+
+button.stats-row.highlight {
+    border-width: 1.5px 0 0 0;
+}
+
+button.stats-row:disabled {
+    cursor: default;
+}
+
+button.stats-row:not(:disabled):hover .stats-label {
+    text-decoration: underline;
+}
+
+.stats-row .stats-label {
+    flex-grow: 1;
+}
+
+.stats-arrow {
+    font-size: 0.7rem;
+    color: #888888;
+    margin-left: 10px;
+}
+
+#category-view {
+    width: 100%;
+    max-width: 360px;
+    text-align: left;
+}
+
+.category-back-btn {
+    background: none;
+    border: none;
+    padding: 10px 0;
+    font-family: var(--sans-font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.category-summary {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+}
+
+.category-family {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.category-pin,
+.category-status {
+    font-size: 0.72rem;
+    color: #555555;
+}
+
+.category-person {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 4px 0;
+}
+
+.category-name {
+    font-family: var(--serif-font);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.category-status {
+    flex-shrink: 0;
+}
+
+.category-companion {
+    font-size: 0.8rem;
+    color: #444444;
+    padding-bottom: 4px;
+}
+
+.category-empty {
+    font-size: 0.9rem;
+    text-align: center;
+}

@@ -28,39 +28,53 @@
             <h2 class="section-title" id="admin-view-title" style="margin-bottom: 25px;">Statystyki</h2>
 
             <div class="admin-stats-card" id="stats-view">
-                <div class="stats-row">
+                <button type="button" class="stats-row" data-category="filled" disabled>
                     <span class="stats-label">Wypełniło formularz:</span>
                     <span class="stats-value" id="stat-filled">...</span>
-                </div>
-                <div class="stats-row">
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+                <button type="button" class="stats-row" data-category="pending" disabled>
                     <span class="stats-label">Nie wypełniło formularza:</span>
                     <span class="stats-value" id="stat-pending">...</span>
-                </div>
-                <div class="stats-row">
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+                <button type="button" class="stats-row" data-category="both" disabled>
                     <span class="stats-label">Będzie na ślubie i weselu:</span>
                     <span class="stats-value" id="stat-both">...</span>
-                </div>
-                <div class="stats-row">
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+                <button type="button" class="stats-row" data-category="church" disabled>
                     <span class="stats-label">Tylko na ślubie:</span>
                     <span class="stats-value" id="stat-church">...</span>
-                </div>
-                <div class="stats-row">
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+                <button type="button" class="stats-row" data-category="none" disabled>
                     <span class="stats-label">Nie będzie:</span>
                     <span class="stats-value" id="stat-none">...</span>
-                </div>
-                <div class="stats-row">
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+                <button type="button" class="stats-row" data-category="accPeople" disabled>
                     <span class="stats-label">Osoby potrzebujące noclegu:</span>
                     <span class="stats-value" id="stat-acc-people">...</span>
-                </div>
-                <div class="stats-row">
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+                <button type="button" class="stats-row" data-category="rooms" disabled>
                     <span class="stats-label">Potrzebne pokoje:</span>
                     <span class="stats-value" id="stat-accommodation">...</span>
-                </div>
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
                 
-                <div class="stats-row highlight">
+                <button type="button" class="stats-row highlight" data-category="wedding" disabled>
                     <span class="stats-label">L. osób na weselu:</span>
                     <span class="stats-value" id="stat-confirmed-total">...</span>
-                </div>
+                    <span class="stats-arrow" aria-hidden="true">❯</span>
+                </button>
+            </div>
+
+            <div id="category-view" class="hidden">
+                <button type="button" id="category-back-btn" class="category-back-btn">❮ Statystyki</button>
+                <p id="category-summary" class="category-summary"></p>
+                <div id="category-list"></div>
             </div>
 
             <div id="guests-list-view" class="hidden" style="width: 100%; max-width: 360px;">
