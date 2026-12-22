@@ -316,6 +316,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <span class="admin-label-text">Wesele</span>
                     </label>
                     <label class="admin-check-label">
+                        <input type="checkbox" class="admin-check-none" ${categories.none.match(g) ? 'checked' : ''}>
+                        <span class="admin-custom-check"></span>
+                        <span class="admin-label-text">Nie będzie</span>
+                    </label>
+                    <label class="admin-check-label">
                         <input type="checkbox" class="admin-check-accommodation" ${g.needAccommodation ? 'checked' : ''}>
                         <span class="admin-custom-check"></span>
                         <span class="admin-label-text">Nocleg</span>
@@ -335,11 +340,27 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
             `;
 
+            // "Nie będzie" wyklucza pozostałe opcje i odwrotnie
+            const noneCheck = card.querySelector('.admin-check-none');
+            const otherChecks = card.querySelectorAll('.guest-admin-options input:not(.admin-check-none)');
+            noneCheck.addEventListener('change', () => {
+                if (noneCheck.checked) otherChecks.forEach(check => { check.checked = false; });
+            });
+            otherChecks.forEach(check => {
+                check.addEventListener('change', () => {
+                    if (check.checked) noneCheck.checked = false;
+                });
+            });
+
             const saveBtn = card.querySelector('.admin-save-guest-btn');
             saveBtn.addEventListener('click', async () => {
                 const id = g.id;
-                const churchPresent = card.querySelector('.admin-check-church').checked;
-                const weddingPresent = card.querySelector('.admin-check-wedding').checked;
+                const churchChecked = card.querySelector('.admin-check-church').checked;
+                const weddingChecked = card.querySelector('.admin-check-wedding').checked;
+                // Nic nie zaznaczone = brak odpowiedzi (null), a nie "Nie będzie"
+                const answered = churchChecked || weddingChecked || noneCheck.checked;
+                const churchPresent = answered ? churchChecked : null;
+                const weddingPresent = answered ? weddingChecked : null;
                 const needAccommodation = card.querySelector('.admin-check-accommodation').checked;
                 
                 const addCheck = card.querySelector('.admin-check-additional');
